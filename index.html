@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>排班系統</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2430;--mu:#6b7585;--bd:#dfe3ea;--ac:#2f6fed;--hol:#ffd3e0;--chip:#e6ddff;--pk:#d6336c;--gr:#15803d;--gbg:#e3f6ea;--pbg:rgba(255,255,255,.72);--wk:#fffaea;--rd:#3f74e0;--c1:#fff0f4;--c2:#fffaea;--c3:#eef7ff;--c4:#f5f0ff;--c5:#fff4ec;--c6:#eefaf6;--m1:#ffe4ec;--m2:#fff3d6;--m3:#dff1ff;--m4:#ece4ff;--m5:#ffe9d9;--m6:#dcf4ee;--m7:#ffe0e0;--bgg:linear-gradient(135deg,#fff3f7,#f1eeff 50%,#eafaf3);--dg:#d64545;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2229;--tx:#e8ebf0;--mu:#97a1b0;--bd:#2f3742;--ac:#6b9bff;--hol:#4a2830;--chip:#2f2a42;--pk:#f783ac;--gr:#6ee7a0;--gbg:#1f3a2c;--pbg:rgba(255,255,255,.08);--wk:#312e27;--rd:#5f8ff0;--c1:#2f2529;--c2:#302d25;--c3:#252e37;--c4:#2b2837;--c5:#322b27;--c6:#25322f;--m1:#3a2630;--m2:#3a3326;--m3:#243542;--m4:#2f2a42;--m5:#3a2e28;--m6:#243a36;--m7:#3d2a2c;--bgg:#14171c;--dg:#ff7b7b;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bgg) fixed;color:var(--tx);font:15px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding:12px;max-width:900px;margin:auto}
+h1{font-size:20px;margin:6px 0 12px}h2{font-size:16px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(120,100,160,.08)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;padding:8px 10px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);min-width:0}
+button{cursor:pointer;background:var(--ac);color:#fff;border:0}
+button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border-radius:99px;padding:2px 4px 2px 10px;margin:3px 4px 3px 0;font-size:14px}
+.chip b{cursor:pointer;color:var(--dg);padding:0 6px;font-weight:400}
+.mu{color:var(--mu);font-size:13px}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--bd);padding:7px 6px;text-align:left;white-space:nowrap}
+tr.h td{background:var(--hol)}
+.warn{color:var(--dg);font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:720px}
+.cal>div{border-radius:14px;background:var(--wk);padding:6px;min-height:112px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.ct{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.ct span{padding:3px 10px;border-radius:99px;font-size:13px;white-space:nowrap}
+.cal .hl{background:var(--hol)}
+.cal .hd{min-height:0;text-align:center;font-weight:600;background:var(--chip);border-radius:99px;padding:4px;box-shadow:none}
+.cal .em{background:transparent;box-shadow:none}
+.dn{font-size:15px;font-weight:700;margin-bottom:3px}
+.cal select{width:100%;font-size:13px;padding:3px 4px;margin-bottom:3px;border-radius:10px;border:1px solid var(--gr);color:var(--gr);background:var(--gbg);font-weight:600}
+.p{border-left:3px solid var(--rd);background:var(--pbg);border-radius:8px;padding:1px 6px;margin:3px 0;font-weight:700;font-size:15px}.p.n{border-color:var(--pk);color:var(--pk)}
+.cal .ps{display:flex;align-items:center;gap:2px;margin:3px 0}.cal .ps select{flex:1;min-width:0;margin:0;font-size:14px;font-weight:700;border-color:var(--rd);color:var(--rd);background:var(--pbg)}.cal .ps.n select{border-color:var(--pk);color:var(--pk)}.cal .ps.a select{border-style:dashed;border-color:var(--mu);color:var(--mu);font-weight:400}.cal .ps>span{font-size:11px;white-space:nowrap}
+.mcg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:360px}.mcg .hd{text-align:center;font-size:12px;color:var(--mu)}
+.mcd{text-align:center;padding:8px 0;border:1px solid var(--bd);border-radius:12px;cursor:pointer;user-select:none}
+.mcd.f{background:var(--ac);color:#fff}.mcd.o{background:var(--bd);color:var(--mu);text-decoration:line-through}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}.tabs button{border-radius:99px;background:var(--card);color:var(--tx);border:1px solid var(--bd);white-space:nowrap}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.tab{display:none}.tab.on{display:block}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script></head><body>
+<div id="lg" style="position:fixed;inset:0;z-index:99;background:var(--bgg);display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="width:100%;max-width:340px;margin:0"><h2 style="font-size:18px;text-align:center">🔒 導管室夜間值班表</h2><div id="lw" class="mu" style="text-align:center;padding:12px 0">⏳ 載入中…</div><div id="lf" style="display:none"><div class="mu" style="text-align:center;margin-bottom:12px">請輸入帳號與密碼</div><input id="lu" placeholder="帳號" autocapitalize="characters" autocomplete="username" style="width:100%;margin-bottom:8px"><input id="lp" type="password" placeholder="密碼" autocomplete="current-password" style="width:100%;margin-bottom:8px" onkeydown="if(event.key==='Enter')login()"><button style="width:100%" onclick="login()">登入</button></div><div id="le" class="warn" style="margin-top:10px;text-align:center"></div></div></div>
+<div id="ub" class="mu" style="display:none;text-align:right;margin-bottom:6px"></div>
+<h1>📅 排班系統</h1>
+<div class="card row" style="justify-content:center"><button class="g" onclick="shiftM(-1)">◀ 上月</button><input type="month" id="mo"><button class="g" onclick="shiftM(1)">下月 ▶</button></div>
+
+<div class="tabs"><button data-k="c" onclick="tab('c')">📅 班表</button><button data-k="p" onclick="tab('p')">👥 人員</button><button data-k="l" onclick="tab('l')">🗓 請假與指定</button><button data-k="h" onclick="tab('h')">🎌 假日</button><button data-k="k" onclick="tab('k')">🔤 代號班表</button><button data-k="u" id="tbu" style="display:none" onclick="tab('u')">🔑 使用者</button></div>
+<div class="row" style="margin:-6px 0 8px"><button onclick="saveNow()">💾 儲存</button><button class="g" onclick="pullCloud(1)">⟳ 載入雲端最新</button><button class="g" onclick="exportBk()">⬇ 匯出備份</button><button class="g" onclick="document.getElementById('bkf').click()">⬆ 匯入備份</button><button id="impok" style="display:none;background:var(--dg)" onclick="doImport()">確認匯入（覆蓋全部）</button><input type="file" id="bkf" accept=".json,application/json" style="display:none" onchange="importBk(this)"></div><div id="sv" class="mu" style="margin:-4px 0 8px">⏳ 連線雲端中…</div>
+<div class="tab" id="t_c"><div class="card"><h2>產生班表</h2>
+<div class="row"><button onclick="gen()">產生／重新隨機排班</button><button class="g" onclick="fillDoc()">自動填入醫師</button><button class="g" onclick="pdf()">📄 匯出 PDF</button><button id="lk" class="g" onclick="toggleLock()">🔓 鎖定班表</button></div>
+<div id="msg" class="warn" style="margin-top:6px"></div>
+<div class="sc"><div id="cal" style="margin-top:8px"></div></div><div id="ctc"></div><div id="ed"></div>
+<h2 style="margin-top:14px">本月統計</h2><div class="sc"><table id="st"></table></div></div>
+
+<details class="card"><summary>聯絡人（輸入「姓名 電話」，有輸入才會顯示在班表與 PDF，共 40 格）</summary><div id="ctg" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:8px"></div></details></div>
+<div class="tab" id="t_p"><div class="card"><h2>人員管理</h2>
+<div class="row"><input id="pn" placeholder="輸入姓名" style="flex:1"><select id="pr"><option>醫師</option><option>放射師</option><option>護理師</option></select><button onclick="addP()">新增人員</button></div>
+<div id="pm" class="warn"></div><div id="pl" style="margin-top:6px"></div>
+<div class="mu">每天固定 1 位放射師＋1 位護理師；平日第 3 位由放射師／護理師中補上。醫師每天 1 位，用班表中的選單選擇或一鍵自動填入。</div></div>
+
+<div class="card"><h2>搭檔（訓練人員一起值班）</h2>
+<div class="row"><select id="ps1"></select><span>＋</span><select id="ps2"></select><button onclick="addPair()">連結</button></div>
+<div id="pml" class="warn"></div><div id="pr2" style="margin-top:6px"></div>
+<div class="mu">連結的兩人排班時會盡量同一天上班，仍須符合每天至少 1 放射師＋1 護理師、人數上限與連續限制；其中一人請假的日子不受影響。</div></div>
+
+</div>
+<div class="tab" id="t_l"><div class="card"><h2>指定上班／不值班（點日期）</h2>
+<div class="row"><select id="fs" onchange="mc()"></select><select id="fm2" onchange="mc()"><option value="fix">點日期＝指定值班</option><option value="off">點日期＝不值班</option></select></div><div id="mc" style="margin-top:8px"></div><div class="mu">先選姓名，再連續點多個日期（再點一次取消）。日曆顯示最上方所選的月份。藍底＝指定，灰底刪除線＝不值班。</div>
+<div id="fm" class="warn"></div><div class="mu" style="margin-top:6px">指定上班（本月）：</div><div id="fl"></div><div class="mu" style="margin-top:6px">不值班／請假（本月）：</div><div id="ol"></div>
+<div class="mu">指定的班會優先保留，其餘空缺再由系統平均補排（指定的班也會算進該人的總班數）。</div></div>
+
+</div>
+<div class="tab" id="t_h"><div class="card"><h2>假日設定（只顯示所選月份）</h2>
+<div class="mu">週六、週日自動為假日（2 人）；國定假日可在此加入。平日 3 人。</div>
+<div class="row" style="margin-top:6px"><input type="date" id="hd"><button onclick="addH()">加入國定假日</button></div>
+<div id="hl" style="margin-top:6px"></div></div>
+
+</div>
+<div class="tab" id="t_k"><div class="card"><h2>代號班表（供輸入公司系統）</h2>
+<div class="mu">替每位人員設定英文字母＋數字代號（例如 N01），匯出的 PDF 班表只顯示代號。輸入時會自動轉大寫並移除符號。匯出的是「班表」分頁目前所選月份的班表。</div>
+<div class="row" style="margin:8px 0"><button class="g" onclick="autoCodes()">自動產生空白代號</button><button onclick="pdf(true)">📄 匯出代號 PDF</button><label class="mu"><input type="checkbox" id="cmap" onchange="S.cmap=this.checked;save()"> 附代號對照頁</label></div>
+<div id="cm" class="warn"></div><div id="cdl"></div></div></div>
+<div class="tab" id="t_u"><div class="card"><h2>使用者管理（僅管理員）</h2>
+<div class="mu">在這裡新增或刪除可以登入的使用者，只有管理員（T51464）看得到這個分頁。帳號為 3–20 個英文字母或數字，密碼至少 4 碼。對已存在的帳號再新增一次，就是重設他的密碼。新增後請把帳號與密碼告訴對方。</div>
+<div class="row" style="margin:8px 0"><input id="nu" placeholder="新帳號" autocapitalize="characters" style="flex:1"><input id="np" placeholder="密碼（至少 4 碼）" style="flex:1"><button onclick="addUser()">新增／重設</button></div>
+<div id="um" class="warn"></div>
+<div class="mu" style="margin-top:6px">目前可登入的使用者（點 ✕ 再按「確定」即可刪除，對方會立刻被登出）：</div><div id="ul"></div>
+<h2 style="margin-top:14px">變更管理員密碼</h2>
+<div class="row"><input id="ap" placeholder="新管理員密碼（至少 6 碼）" style="flex:1"><button class="g" onclick="setAdm()">變更</button></div><div id="am" class="warn"></div></div></div>
+<script>
+const WM=['一','二','三','四','五','六','日'],W=['日','一','二','三','四','五','六'],R=['醫師','放射師','護理師'];
+let pend=null,ed=null;const say=(t,id='msg')=>{$(id).textContent=t};
+const blank=()=>({people:[],off:{},hol:[],doc:{},fix:{},pairs:[],sched:{},lock:{},ct:[],codes:{},cmap:false,mo:''});
+let S=blank(),cur=null,cloud=null,tmr=null;
+function norm(){
+  S.ct=Array.from({length:40},(_,i)=>{const c=(S.ct||[])[i];return typeof c=='string'?c:c?`${c.n||''} ${c.t||''}`.trim():''});
+  S.people=S.people.map(p=>typeof p=='string'?{n:p,r:'護理師'}:p);
+  S.lock=S.lock||{};S.codes=S.codes||{};S.view=S.view||{};delete S.users;delete S.adm;
+}
+try{const r=localStorage.getItem('sched');if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
+norm();
+const setSv=t=>{const e=document.getElementById('sv');if(!e)return;e.textContent=t;const bad=/^(⚠|🔴)/.test(t);e.style.cssText='margin:-4px 0 10px;padding:6px 12px;border-radius:12px;font-size:13px;'+(bad?'background:var(--dg);color:#fff;font-weight:700':'background:var(--card);border:1px solid var(--bd)')};
+function cloudErr(x){const c=x&&x.code;
+  if(c=='permission-denied')return '🔴 雲端被擋住：請到 Firebase 的 Firestore「規則」貼上 firestore.rules 並按「發布」，再重新整理本頁。';
+  if(c=='failed-precondition'||c=='unavailable'||c=='not-found')return '🔴 連不上雲端：請確認已在 Firebase 建立「Firestore Database」（不是 Realtime Database），並檢查網路。';
+  return '🔴 雲端連線失敗：'+(c||(x&&x.message)||x)}
+function push(){if(!cloud)return Promise.resolve();return cloud.set({json:JSON.stringify(S),t:S._t||0}).then(()=>setSv('☁ 已自動同步 '+tm())).catch(()=>setSv('🔴 雲端同步失敗，資料仍存在本機（請檢查 Firestore 規則是否已發布）'))}
+const save=()=>{S._t=Date.now();try{localStorage.setItem('sched',JSON.stringify(S))}catch(e){}clearTimeout(tmr);tmr=setTimeout(push,700)};
+function tm(){return new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}
+/* 記住按下儲存時的月份與分頁，下次登入從這裡開始（每個帳號各自記錄） */
+let curTab='c';
+function rememberView(){if(!me)return;const v={mo:$('mo').value,tab:curTab};S.view=S.view||{};S.view[me.u]=v;try{localStorage.setItem('sched_view_'+me.u,JSON.stringify(v))}catch(e){}}
+function localView(){try{return JSON.parse(localStorage.getItem('sched_view_'+me.u)||'null')}catch(e){return null}}
+function applyView(v){if(!v)return false;if(/^\d{4}-\d{2}$/.test(v.mo||'')){$('mo').value=v.mo;S.mo=v.mo}let k=v.tab||'c';if(!document.getElementById('t_'+k)||(k=='u'&&!me.admin))k='c';render();loadCur();tab(k);return true}
+async function saveNow(){rememberView();S._t=Date.now();try{localStorage.setItem('sched',JSON.stringify(S))}catch(e){}clearTimeout(tmr);
+  if(!cloud)return setSv('💾 已存在此瀏覽器（雲端未連線，換裝置看不到）');
+  try{await cloud.set({json:JSON.stringify(S),t:S._t});setSv('✅ 已儲存到雲端 '+tm()+'（其他裝置重新開啟或按「載入雲端最新」即可看到）')}catch(e){setSv('⚠ 雲端儲存失敗，資料仍存在本機')}}
+async function pullCloud(manual){
+  if(!cloud)return manual&&setSv('💾 雲端未連線');
+  try{const sn=await cloud.get(),d=sn.exists?sn.data():null;
+    if(!d||!d.json)return manual&&setSv('雲端尚無資料，請先按「儲存」');
+    if((d.t||0)<=(S._t||0))return manual&&setSv('✅ 已是最新 '+tm());
+    applyRemote(d,'☁ 已載入雲端最新');
+  }catch(e){manual&&setSv('⚠ 讀取雲端失敗')}
+}
+async function exportBk(){let dl=null;try{dl=await Promise.resolve(DL)}catch(e){}
+  if(!dl)return setSv('目前環境無法下載檔案，請改用電腦瀏覽器開啟。');
+  const d=new Date(),f=`排班備份_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
+  try{await dl.save({filename:f,data:new TextEncoder().encode(JSON.stringify(S,null,1)).buffer});setSv('✅ 已匯出備份檔')}catch(e){setSv(e&&e.code=='declined'?'已取消下載':'匯出失敗')}}
+let pendImp=null;
+function importBk(el){const f=el.files[0];el.value='';if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.people)||typeof o.sched!='object')throw 0;pendImp=o;$('impok').style.display='';setSv('⚠ 匯入會覆蓋目前所有資料，確定請按紅色「確認匯入」')}catch(e){setSv('檔案格式不正確')}};r.readAsText(f)}
+function doImport(){if(!pendImp)return;const mo=$('mo').value;S=Object.assign(blank(),pendImp);pendImp=null;$('impok').style.display='none';S.mo=mo;norm();ctUI();render();loadCur();saveNow()}
+const DL={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
+async function cloudInit(){}
+
+const $=i=>document.getElementById(i);
+const pad=n=>String(n).padStart(2,'0');
+const ds=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const chip=(t,f)=>`<span class="chip">${t}<b onclick="${f}">✕</b></span>`;
+const role=n=>(S.people.find(p=>p.n==n)||{}).r;
+const names=r=>S.people.filter(p=>p.r==r).map(p=>p.n);
+const sh=(d,k)=>{const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+k);return ds(t.getFullYear(),t.getMonth(),t.getDate())};
+const fixRun=(p,d)=>{let a=0,b=0;while((S.fix[sh(d,-1-a)]||[]).includes(p))a++;while((S.fix[sh(d,1+b)]||[]).includes(p))b++;return a+b+1};
+const offOf=(p,s)=>(S.off[p]||[]).includes(s);
+function render(){
+  $('pl').innerHTML=R.map(r=>`<div><span class="mu">${r}：</span>${names(r).map(n=>pend==n?`<span class="chip" style="background:var(--dg);color:#fff">刪除 ${n}？<b style="color:#fff;font-weight:600" onclick="delP('${n}',1)">確定</b><b style="color:#fff" onclick="pend=null;render()">取消</b></span>`:chip(n,`delP('${n}')`)).join('')||'<span class="mu">無</span>'}</div>`).join('');
+  const popt=S.people.map(p=>`<option value="${p.n}">${p.n}（${p.r}）</option>`).join('');
+  let o='';
+  const mk=$('mo').value;
+  for(const p in S.off)for(const d of S.off[p])if(d.startsWith(mk))o+=chip(`${p}｜${d}`,`delO('${p}','${d}')`);
+  $('ol').innerHTML=o||'<span class="mu">本月沒有</span>';
+  const keep=(id,h)=>{const v=$(id).value;$(id).innerHTML=h;if([...$(id).options].some(o=>o.value==v))$(id).value=v};
+  keep('fs',popt);
+  const np=S.people.filter(p=>p.r!='醫師').map(p=>`<option value="${p.n}">${p.n}（${p.r}）</option>`).join('');
+  keep('ps1',np);keep('ps2',np);
+  $('pr2').innerHTML=S.pairs.map((q,i)=>chip(`${q[0]} ＋ ${q[1]}`,`delPair(${i})`)).join('')||'<span class="mu">目前沒有</span>';
+  mc();renderCodes();  let f='';
+  for(const d of Object.keys(S.fix).sort())if(d.startsWith(mk))for(const p of S.fix[d])f+=chip(`${d.slice(5)}｜${p}`,`delF('${d}','${p}')`);
+  $('fl').innerHTML=f||'<span class="mu">本月沒有</span>';
+  if(mk){const [yy,mm]=mk.split('-').map(Number);$('hd').min=mk+'-01';$('hd').max=ds(yy,mm-1,new Date(yy,mm,0).getDate())}
+  $('hl').innerHTML=S.hol.filter(d=>d.startsWith(mk)).map(d=>chip(d,`delH('${d}')`)).join('')||'<span class="mu">本月沒有</span>';
+}
+function addP(){const n=$('pn').value.trim();if(!n)return;if(role(n))return say('姓名已存在','pm');say('','pm');S.people.push({n,r:$('pr').value});$('pn').value='';save();render()}
+function delP(n,ok){if(!ok){pend=n;render();return}pend=null;S.people=S.people.filter(p=>p.n!=n);delete S.off[n];delete S.codes[n];for(const k in S.sched)for(const d in S.sched[k])S.sched[k][d]=S.sched[k][d].filter(x=>x!=n);cur&&(cur.sch=cur.sch.map(d=>d.filter(x=>x!=n)));S.pairs=S.pairs.filter(q=>!q.includes(n));for(const d in S.fix){S.fix[d]=S.fix[d].filter(x=>x!=n);if(!S.fix[d].length)delete S.fix[d]}for(const d in S.doc)if(S.doc[d]==n)delete S.doc[d];save();render();cur&&show()}
+function addO(p,d){if(!p||!d)return;(S.off[p]=S.off[p]||[]);if(!S.off[p].includes(d))S.off[p].push(d);S.off[p].sort();save();render();cur&&show()}
+function delO(p,d){S.off[p]=S.off[p].filter(x=>x!==d);if(!S.off[p].length)delete S.off[p];save();render();cur&&show()}
+function addF(p,d){if(!p||!d)return;
+  if(offOf(p,d))return say(`${p} 在 ${d} 已設為不值班`,'fm');
+  const a=(S.fix[d]=S.fix[d]||[]);if(a.includes(p))return;
+  if(role(p)=='醫師'&&a.some(q=>role(q)=='醫師'))return say('該日已指定一位醫師','fm');
+  a.push(p);if(role(p)=='醫師')S.doc[d]=p;
+  const nd=a.filter(q=>role(q)!='醫師').length;
+  say([nd>3?'提醒：該日指定人數已超過 3 人':'',fixRun(p,d)>2?`⚠ ${p} 指定後會連續 ${fixRun(p,d)} 天值班${fixRun(p,d)>3?'（超過 3 天上限）':''}`:''].filter(Boolean).join('；'),'fm');save();render();cur&&show()}
+function delF(d,p){S.fix[d]=S.fix[d].filter(x=>x!=p);if(!S.fix[d].length)delete S.fix[d];if(S.doc[d]==p&&role(p)=='醫師')delete S.doc[d];save();render();cur&&show()}
+function addPair(){const a=$('ps1').value,b=$('ps2').value;
+  if(!a||!b||a==b)return say('請選兩位不同的人員','pml');
+  if(S.pairs.some(q=>q.includes(a)&&q.includes(b)))return say('這組搭檔已存在','pml');
+  S.pairs.push([a,b]);say('','pml');save();render()}
+function delPair(i){S.pairs.splice(i,1);save();render()}
+function shiftM(k){const v=$('mo').value;if(!v)return;const [y,m]=v.split('-').map(Number),d=new Date(y,m-1+k,1);$('mo').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;S.mo=$('mo').value;save();render();loadCur()}
+function mc(){
+  const v=$('mo').value,p=$('fs').value;if(!v||!p){$('mc').innerHTML='';return}
+  const [y,m0]=v.split('-').map(Number),m=m0-1,n=new Date(y,m+1,0).getDate(),w0=(new Date(y,m,1).getDay()+6)%7;
+  let h=WM.map(w=>`<div class="hd">${w}</div>`).join('')+'<div></div>'.repeat(w0);
+  for(let d=1;d<=n;d++){const t=ds(y,m,d),f=(S.fix[t]||[]).includes(p),o=offOf(p,t);h+=`<div class="mcd ${f?'f':''} ${o?'o':''}" onclick="tg('${t}')">${d}</div>`}
+  $('mc').innerHTML=`<div class="mcg">${h}</div>`;
+}
+function tg(t){const p=$('fs').value;say('','fm');
+  if($('fm2').value=='fix')(S.fix[t]||[]).includes(p)?delF(t,p):addF(p,t);
+  else if(offOf(p,t))delO(p,t);else if((S.fix[t]||[]).includes(p))say(`${p} 在 ${t} 已被指定值班`,'fm');else addO(p,t)}
+function addH(){const d=$('hd').value;if(!d||S.hol.includes(d))return;S.hol.push(d);S.hol.sort();save();render()}
+function delH(d){S.hol=S.hol.filter(x=>x!==d);save();render()}
+function getDays(){
+  const v=$('mo').value;if(!v){say('請選擇月份');return null}
+  const [y,m0]=v.split('-').map(Number),m=m0-1,n=new Date(y,m+1,0).getDate(),days=[];
+  for(let d=1;d<=n;d++){const s=ds(y,m,d),w=new Date(y,m,d).getDay(),h=w==0||w==6||S.hol.includes(s);days.push({s,w,h,need:h?2:3})}
+  return days;
+}
+function gen(){
+  if(isLk())return say('🔒 本月班表已鎖定，請先解鎖才能重新排班。');
+  const Rd=names('放射師'),Nu=names('護理師'),P=[...Rd,...Nu];
+  if(!Rd.length||!Nu.length)return say('至少需要 1 位放射師與 1 位護理師');
+  const days=getDays();if(!days)return;
+  const av={};P.forEach(p=>av[p]=days.filter(x=>!offOf(p,x.s)).length);
+  const dm={},D=k=>dm[k]||(dm[k]=sh(days[0].s,k));
+  let best=null;
+  for(let t=0;t<500;t++){
+    const PM={};S.pairs.forEach(([a,b])=>{(PM[a]=PM[a]||[]).push(b);(PM[b]=PM[b]||[]).push(a)});
+    const cnt={},hc={},rem={...av},sch=[],tc={R:0,N:0};let miss=0;P.forEach(p=>{cnt[p]=0;hc[p]=0});
+    const E0=days.reduce((a,x)=>a+Math.max(0,x.need-2),0),D0=days.length,nR=Rd.length,nN=Nu.length;
+    let bq=[],bs=1e9;
+    for(let q=0;q<=E0;q++){const tr=D0+q,tn=D0+E0-q,bR=Math.floor(tr/nR),eR=tr%nR,bN=Math.floor(tn/nN),eN=tn%nN;
+      const c=(Math.max(bR+(eR?1:0),bN+(eN?1:0))-Math.min(bR,bN))*100+Math.abs(eR*nN-eN*nR);
+      if(c<bs){bs=c;bq=[q]}else if(c==bs)bq.push(q)}
+    const qR=bq[Math.random()*bq.length|0],qN=E0-qR;
+    days.forEach(x=>(S.fix[x.s]||[]).forEach(p=>{if(P.includes(p)){cnt[p]++;x.h&&hc[p]++}}));
+    days.forEach((x,i)=>{
+      const fx=(S.fix[x.s]||[]).filter(p=>P.includes(p));
+      const build=lim=>{
+        const ok=p=>{if(offOf(p,x.s))return false;let a=0,b=0;
+          while(a<3&&(i-1-a>=0?sch[i-1-a].includes(p):((S.sched[D(i-1-a).slice(0,7)]||{})[D(i-1-a)]||[]).includes(p)))a++;
+          while(b<3&&(S.fix[D(i+1+b)]||[]).includes(p))b++;
+          return a+b<lim};
+        const srt=a=>shuf(a).sort((p,q)=>cnt[p]-cnt[q]||(x.h?hc[p]-hc[q]:0)||rem[p]-rem[q]);
+        const pick=[...fx],ex=[];let m=0;
+        const mr=()=>[Rd,Nu].filter(L=>!pick.some(p=>L.includes(p))).length;
+        const tryAdd=q=>{if(pick.includes(q)||!P.includes(q)||!ok(q)||pick.length>=x.need)return;pick.push(q);if(x.need-pick.length<mr())pick.pop()};
+        const add=p=>{pick.push(p);(PM[p]||[]).forEach(tryAdd)};
+        fx.forEach(p=>(PM[p]||[]).forEach(tryAdd));
+        [Rd,Nu].forEach(L=>{if(!pick.some(p=>L.includes(p))){const c=srt(L.filter(p=>ok(p)&&!pick.includes(p)));if(c.length&&pick.length<x.need)add(c[0]);else m++}});
+        while(pick.length<x.need){
+          const f=L=>srt(L.filter(p=>ok(p)&&!pick.includes(p)));
+          const c1=f(Rd),c2=f(Nu),rr=qR-tc.R,rn=qN-tc.N,pr=rr>rn?'R':rn>rr?'N':(Math.random()<.5?'R':'N');
+          const a=pr=='R'?c1:c2,b=pr=='R'?c2:c1;
+          const c=a.length?a[0]:b[0];
+          if(!c){m++;break}
+          add(c);ex.push(Rd.includes(c)?'R':'N');
+        }
+        return {pick,m,ex};
+      };
+      let r=build(2);if(r.m)r=build(3);
+      const pick=r.pick;miss+=r.m;r.ex.forEach(k=>tc[k]++);
+      pick.forEach(p=>{if(!fx.includes(p)){cnt[p]++;x.h&&hc[p]++}});
+      P.forEach(p=>{if(!offOf(p,x.s))rem[p]--});
+      sch.push(pick);
+    });
+    const sp=a=>a.length?Math.max(...a)-Math.min(...a):0,g=l=>l.map(p=>cnt[p]),gh=l=>l.map(p=>hc[p]);
+    let tm=0;S.pairs.forEach(([a,b])=>sch.forEach((d,i)=>{const ia=d.includes(a),ib=d.includes(b);if(ia!=ib&&!offOf(ia?b:a,days[i].s))tm++}));
+    let r3=0;sch.forEach((d,i)=>{if(i>=2)d.forEach(p=>{if(sch[i-1].includes(p)&&sch[i-2].includes(p))r3++})});
+    const mn=Math.min(...P.map(p=>cnt[p])),rb=Math.round(Math.abs(Rd.filter(p=>cnt[p]>mn).length/nR-Nu.filter(p=>cnt[p]>mn).length/nN)*10);
+    const sc=rb*2+Math.abs(tc.R-qR)*3+r3*30+tm*2+miss*1000+(sp(g(P)))*10+sp(g(Rd))*5+sp(g(Nu))*5+sp(gh(Rd))+sp(gh(Nu));
+    if(!best||sc<best.sc)best={sc,sch,cnt,hc,miss,tm,r3};
+    if(sc==0)break;
+  }
+  cur={days,...best,key:$('mo').value};ed=null;S.sched[cur.key]=Object.fromEntries(days.map((x,i)=>[x.s,[...best.sch[i]]]));save();
+  $('msg').textContent=[best.miss?`⚠ 有 ${best.miss} 個班次因人力不足無法排滿，請增加人員或減少請假。`:'',best.r3?`提醒：有 ${best.r3} 組連續 3 天值班（無法避免時的最差上限），日曆以 ③ 標示。`:'',best.tm?`提醒：搭檔有 ${best.tm} 人次未能同班，日曆以 🔗 標示。`:''].filter(Boolean).join(' ');
+  show();
+}
+function fillDoc(){
+  if(isLk())return say('🔒 本月班表已鎖定，請先解鎖才能自動填入醫師。');
+  const D=names('醫師');if(!D.length)return say('請先新增醫師');
+  const days=getDays();if(!days)return;
+  if(!cur||cur.days[0].s.slice(0,7)!=days[0].s.slice(0,7))cur={days,sch:days.map(()=>[]),cnt:{},hc:{},miss:0,key:$('mo').value};
+  let bestMap=null,bs=1e9;
+  for(let t=0;t<300;t++){
+    const c={};D.forEach(p=>c[p]=0);const mp={};let miss=0;
+    const fd=x=>(S.fix[x.s]||[]).find(q=>D.includes(q));
+    days.forEach(x=>{const q=fd(x);if(q)c[q]++});
+    days.forEach((x,i)=>{
+      const pv=k=>i>=k&&mp[days[i-k].s]; const prev=[pv(1),pv(2)];
+      const q=fd(x);if(q){mp[x.s]=q;return}
+      const run=p=>{let a=prev[0]==p?(prev[1]==p?2:1):0,b=0;while(b<2&&days[i+1+b]&&fd(days[i+1+b])==p)b++;return a+b};
+      let a0=D.filter(p=>!offOf(p,x.s)&&run(p)<2);if(!a0.length)a0=D.filter(p=>!offOf(p,x.s)&&run(p)<3);
+      const a=shuf(a0).sort((p,q)=>c[p]-c[q]);
+      if(a.length){mp[x.s]=a[0];c[a[0]]++}else miss++;
+    });
+    const v=Object.values(c),sc=miss*1000+Math.max(...v)-Math.min(...v);
+    if(sc<bs){bs=sc;bestMap=mp}if(sc==0)break;
+  }
+  days.forEach(x=>delete S.doc[x.s]);Object.assign(S.doc,bestMap);save();show();
+}
+function isLk(){return !!S.lock[$('mo').value]}
+function updLk(){const b=$('lk'),l=isLk();b.textContent=l?'🔒 已鎖定（點此解鎖）':'🔓 鎖定班表';b.style.background=l?'var(--ac)':'';b.style.color=l?'#fff':''}
+function toggleLock(){const k=$('mo').value;if(!S.sched[k])return say('本月還沒有班表可鎖定');if(S.lock[k])delete S.lock[k];else S.lock[k]=1;ed=null;save();say(S.lock[k]?'🔒 本月班表已鎖定，不會被重新排班或自動填入覆蓋。':'已解鎖');cur&&show();updLk()}
+function setDoc(s,v){if(isLk()){say('🔒 班表已鎖定，請先解鎖。');show();return}if(v)S.doc[s]=v;else delete S.doc[s];save();show()}
+function renderCt(){const el=$('ctc');if(!el)return;const l=S.ct.filter(c=>c&&c.trim());el.innerHTML=cur&&l.length?`<div class="mu" style="margin-top:8px">聯絡人</div><div class="ct">${l.map((c,i)=>`<span style="background:var(--c${i%6+1})">${E(c.trim())}</span>`).join('')}</div>`:''}
+function renderCodes(){const el=$('cdl');if(!el)return;el.innerHTML=S.people.filter(p=>p.r!='醫師').map(p=>`<div class="row" style="margin:4px 0"><span style="min-width:120px">${E(p.n)} <span class="mu">${p.r}</span></span><input maxlength="8" placeholder="如 N01" value="${E(S.codes[p.n]||'')}" oninput="setCode('${p.n}',this)" style="width:110px"></div>`).join('')||'<span class="mu">尚無人員</span>';$('cmap').checked=!!S.cmap}
+function setCode(n,el){const v=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(el.value!=v)el.value=v;S.codes[n]=v;save()}
+function autoCodes(){const used=new Set(Object.values(S.codes)),pre={醫師:'D',放射師:'R',護理師:'N'},n={};S.people.forEach(p=>{if(p.r=='醫師'||S.codes[p.n])return;let c;do{c=pre[p.r]+pad(n[p.r]=(n[p.r]||0)+1)}while(used.has(c));S.codes[p.n]=c;used.add(c)});save();renderCodes()}
+function recalc(){cur.cnt={};cur.hc={};cur.sch.forEach((d,i)=>d.forEach(p=>{cur.cnt[p]=(cur.cnt[p]||0)+1;if(cur.days[i].h)cur.hc[p]=(cur.hc[p]||0)+1}))}
+function loadCur(){
+  ed=null;const v=$('mo').value,sv=S.sched[v];
+  if(!v||!sv){cur=null;$('cal').innerHTML='';$('st').innerHTML='';$('ed').innerHTML='';updLk();renderCt();return}
+  const days=getDays();cur={days,key:v,sch:days.map(x=>(sv[x.s]||[]).filter(p=>role(p))),cnt:{},hc:{},miss:0};show();
+}
+function opSave(){recalc();S.sched[cur.key]=Object.fromEntries(cur.days.map((x,i)=>[x.s,[...cur.sch[i]]]));save();show()}
+function openEd(i){if(isLk())return say('🔒 班表已鎖定，請先解鎖才能調班。');ed=i;show()}
+function rep(i,o,n){if(!n)return;const d=cur.sch[i];d[d.indexOf(o)]=n;opSave()}
+function lkBlock(){if(isLk()){say('🔒 班表已鎖定，請先解鎖才能調班。');show();return true}return false}
+function dayWarn(i){const w=chk(i);say(w.startsWith('⚠')?`${cur.days[i].s.slice(5)}：${w}`:'')}
+function swapP(i,o,n){if(lkBlock())return;if(n=='__rm'){rm(i,o);return dayWarn(i)}if(!n||n==o)return;rep(i,o,n);dayWarn(i)}
+function addSel(i,v){if(!v||lkBlock())return;cur.sch[i].push(v);opSave();dayWarn(i)}
+function rm(i,p){cur.sch[i]=cur.sch[i].filter(x=>x!=p);opSave()}
+function addTo(i){const v=$('adds').value;if(!v)return;cur.sch[i].push(v);opSave()}
+function runLen(i,p){const sc=cur.sch;let a=0,b=0;while(i-1-a>=0&&sc[i-1-a].includes(p))a++;while(i+1+b<sc.length&&sc[i+1+b].includes(p))b++;return a+b+1}
+function missPair(i,p){return S.pairs.filter(q=>q.includes(p)).map(q=>q[0]==p?q[1]:q[0]).filter(q=>role(q)&&!cur.sch[i].includes(q)&&!offOf(q,cur.days[i].s))}
+function chk(i){
+  const {days,sch}=cur,x=days[i],d=sch[i],w=[];
+  if(d.length!=x.need)w.push(`人數 ${d.length}/${x.need}`);
+  if(!d.some(p=>role(p)=='放射師'))w.push('缺放射師');
+  if(!d.some(p=>role(p)=='護理師'))w.push('缺護理師');
+  d.forEach(p=>{if(offOf(p,x.s))w.push(`${p} 當天請假`);
+    const n=runLen(i,p);if(n>3)w.push(`${p} 連續超過 3 天`);else if(n==3)w.push(`${p} 連續 3 天`);
+    missPair(i,p).forEach(q=>w.push(`${p} 的搭檔 ${q} 當天未同班`))});
+  return w.length?'⚠ '+w.join('；'):'✓ 符合規則';
+}
+function edPanel(){
+  if(ed==null||!cur){$('ed').innerHTML='';return}
+  const i=ed,x=cur.days[i],d=cur.sch[i];
+  const opt=S.people.filter(p=>p.r!='醫師'&&!d.includes(p.n)).sort((a,b)=>(cur.cnt[a.n]||0)-(cur.cnt[b.n]||0)).map(p=>`<option value="${p.n}" ${offOf(p.n,x.s)?'disabled':''}>${p.n}（${p.r}，本月${cur.cnt[p.n]||0}班）${offOf(p.n,x.s)?' 請假':''}</option>`).join('');
+  const rows=d.map(n=>`<div class="row" style="margin:4px 0"><b>${n}</b><span class="mu">${role(n)}</span><select onchange="rep(${i},'${n}',this.value)"><option value="">換成…</option>${opt}</select><button class="g" onclick="rm(${i},'${n}')">移除</button></div>`).join('');
+  $('ed').innerHTML=`<div class="card" style="margin:10px 0 0;background:var(--bg)"><h2>${x.s}（週${W[x.w]}）調整，需 ${x.need} 人</h2>${rows||'<div class="mu">當天沒有人</div>'}<div class="row" style="margin-top:6px"><select id="adds"><option value="">新增人員…</option>${opt}</select><button onclick="addTo(${i})">加入</button></div><div class="warn" style="margin:6px 0">${chk(i)}</div><button class="g" onclick="ed=null;edPanel();show()">關閉</button></div>`;
+}
+function show(){
+  const {days,sch}=cur;recalc();
+  let h=WM.map(w=>`<div class="hd">${w}</div>`).join('')+'<div class="em"></div>'.repeat((days[0].w+6)%7);
+  days.forEach((x,i)=>{
+    const opts=names('醫師').map(n=>`<option ${S.doc[x.s]==n?'selected':''} ${offOf(n,x.s)?'disabled':''}>${n}</option>`).join('');
+    const lk=isLk();
+    const ln=r=>sch[i].filter(p=>role(p)==r).map(p=>{
+      const L=names(r).filter(n=>n==p||!sch[i].includes(n));
+      const o=L.map(n=>{const off=n!=p&&offOf(n,x.s);return `<option value="${E(n)}" ${n==p?'selected':''} ${off?'disabled':''}>${E(n)}${off?'（假）':''}</option>`}).join('');
+      const ic=`${(S.fix[x.s]||[]).includes(p)?'📌':''}${runLen(i,p)>=3?'③':''}${missPair(i,p).length?'🔗':''}`;
+      return `<div class="ps ${r=='護理師'?'n':''}"><select ${lk?'disabled':''} onchange="swapP(${i},'${p}',this.value)">${o}<option value="__rm">✕ 移除</option></select>${ic?`<span>${ic}</span>`:''}</div>`}).join('');
+    const addOpt=sch[i].length<x.need&&!lk?`<div class="ps a"><select onchange="addSel(${i},this.value)"><option value="">＋ 補人</option>${S.people.filter(p=>p.r!='醫師'&&!sch[i].includes(p.n)&&!offOf(p.n,x.s)).map(p=>`<option value="${E(p.n)}">${E(p.n)}（${p.r=='放射師'?'放':'護'}）</option>`).join('')}</select></div>`:'';
+    h+=`<div class="d${x.w} ${x.h?'hl':''}" style="${ed==i?'outline:2px solid var(--ac);outline-offset:-2px':''}"><div class="dn" onclick="openEd(${i})" style="cursor:pointer">${+x.s.slice(8)}${x.h&&x.w>0&&x.w<6?' 🎌':''} ✎</div><select ${lk?'disabled':''} onchange="setDoc('${x.s}',this.value)"><option value="">醫師</option>${opts}</select>${ln('放射師')}${ln('護理師')}${addOpt}</div>`});
+  $('cal').innerHTML=`<div style="font-weight:700;font-size:18px;margin-bottom:6px">${cur.key.slice(0,4)} 年 ${+cur.key.slice(5)} 月 導管室夜間值班表</div><div class="cal">${h}</div><div class="mu" style="margin-top:4px">藍框＝放射師、粉紅框＝護理師、綠色＝醫師；深粉底＝假日。直接用下拉選單換人／移除，人數不足時可用「＋ 補人」；點日期 ✎ 可開詳細調班面板。📌＝指定、③＝連續 3 天（最差上限）、🔗＝搭檔當天未同班。</div>`;
+  const dc={};days.forEach(x=>{const d=S.doc[x.s];if(d)dc[d]=(dc[d]||0)+1});
+  $('st').innerHTML='<tr><th>姓名</th><th>職類</th><th>總班數</th><th>假日班</th><th>可上班天數</th></tr>'+S.people.map(p=>{
+    const dr=p.r=='醫師',tot=dr?(dc[p.n]||0):(cur.cnt[p.n]||0),hh=dr?days.filter(x=>x.h&&S.doc[x.s]==p.n).length:(cur.hc[p.n]||0);
+    return `<tr><td>${p.n}</td><td>${p.r}</td><td>${tot}</td><td>${hh}</td><td>${days.filter(x=>!offOf(p.n,x.s)).length}</td></tr>`}).join('');
+  edPanel();updLk();renderCt();
+}
+const now=new Date();$('mo').value=S.mo||`${now.getFullYear()}-${pad(now.getMonth()+1)}`;$('mo').onchange=()=>{S.mo=$('mo').value;save();render();loadCur()};
+function tab(k){curTab=k;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id=='t_'+k));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k==k))}
+const E=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function pdf(code){
+  const sy=t=>say(t,code?'cm':'msg');
+  if(!cur)return sy('請先在「班表」分頁產生班表');
+  if(code){
+    const used=new Set();cur.sch.forEach(d=>d.forEach(p=>used.add(p)));
+    const miss=[...used].filter(n=>role(n)!='醫師'&&!S.codes[n]);if(miss.length)return sy('以下人員尚未設定代號：'+miss.join('、'));
+    const seen={};for(const n of Object.keys(S.codes)){const c=S.codes[n];if(c&&role(n)){if(seen[c])return sy(`代號重複：${c}（${seen[c]}、${n}）`);seen[c]=n}}
+  }
+  const N=p=>code?E(S.codes[p]||p):E(p);
+  let dl=null;try{dl=await Promise.resolve(DL)}catch(e){}
+  if(!dl)return sy('目前環境無法下載檔案，請改用電腦瀏覽器開啟。');
+  if(!window.html2canvas||!window.jspdf)return sy('PDF 元件載入失敗，請重新整理頁面。');
+  sy('產生 PDF 中…');
+  const {days,sch}=cur,[y,m]=cur.key.split('-'),bd='1px solid #999',MC=['#ffe0e0','#ffe4ec','#fff3d6','#dff1ff','#ece4ff','#ffe9d9','#dcf4ee'];
+  let g=WM.map(x=>`<div style="background:#e6ddff;text-align:center;font-weight:700;padding:6px;border-radius:99px">${x}</div>`).join('')+`<div></div>`.repeat((days[0].w+6)%7);
+  days.forEach((x,i)=>{
+    const l=(r,c,t)=>sch[i].filter(p=>role(p)==r).map(p=>`<div style="color:${c}">${t} ${N(p)}</div>`).join('');
+    g+=`<div style="min-height:105px;padding:6px;font-size:17px;font-weight:700;line-height:1.6;border-radius:14px;background:${x.h?'#ffd0da':'#fffaea'}"><div style="font-weight:700">${+x.s.slice(8)}</div>${S.doc[x.s]&&!code?`<div style="color:#15803d">醫 ${N(S.doc[x.s])}</div>`:''}${l('放射師','#2f66d6','放')}${l('護理師','#db2777','護')}</div>`});
+  const dc={};days.forEach(x=>{const d=S.doc[x.s];if(d)dc[d]=(dc[d]||0)+1});
+  const tr=S.people.map(p=>{const dr=p.r=='醫師';return `<tr>${[p.n,p.r,dr?(dc[p.n]||0):(cur.cnt[p.n]||0),dr?days.filter(x=>x.h&&S.doc[x.s]==p.n).length:(cur.hc[p.n]||0)].map(v=>`<td style="border:${bd};padding:6px 12px">${E(v)}</td>`).join('')}</tr>`}).join('');
+  const cl=S.ct.filter(c=>c&&c.trim()),CC=['#fff0f4','#fffaea','#eef7ff','#f5f0ff','#fff4ec','#eefaf6'];
+  const foot=cl.length?`<div style="margin-top:12px;font-size:14px;font-weight:700">聯絡人</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${cl.map((c,i)=>`<span style="background:${CC[i%6]};padding:4px 12px;border-radius:99px;font-size:15px;white-space:nowrap">${E(c.trim())}</span>`).join('')}</div>`:'';
+  const host=document.createElement('div');
+  host.style.cssText='position:fixed;left:-12000px;top:0;width:1100px;background:#fff;color:#111;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
+  host.innerHTML=`<div id="x1" style="padding:16px;background:#fff"><div style="font-size:26px;font-weight:700;margin-bottom:8px">${y} 年 ${+m} 月 導管室夜間值班表${code?'（代號版）':''}</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">${g}</div><div style="font-size:13px;margin-top:6px;color:#555">${code?'':'醫＝醫師　'}放＝放射師　護＝護理師　深粉底＝假日</div>${code?'':foot}</div><div id="x3" style="padding:16px;background:#fff;font-size:16px"><div style="font-size:22px;font-weight:700;margin-bottom:8px">代號對照表</div><table style="border-collapse:collapse"><tr>${['代號','姓名','職類'].map(h=>`<th style="border:${bd};padding:6px 12px;background:#e8efff">${h}</th>`).join('')}</tr>${S.people.filter(p=>p.r!='醫師'&&S.codes[p.n]).map(p=>`<tr>${[S.codes[p.n],p.n,p.r].map(v=>`<td style="border:${bd};padding:6px 12px">${E(v)}</td>`).join('')}</tr>`).join('')}</table></div><div id="x2" style="padding:16px;background:#fff;font-size:16px"><div style="font-size:22px;font-weight:700;margin-bottom:8px">${y} 年 ${+m} 月 班數統計</div><table style="border-collapse:collapse"><tr>${['姓名','職類','總班數','假日班'].map(h=>`<th style="border:${bd};padding:6px 12px;background:#e8efff">${h}</th>`).join('')}</tr>${tr}</table></div>`;
+  document.body.appendChild(host);
+  try{
+    const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    const ids=code?(S.cmap?['x1','x3']:['x1']):['x1','x2'];
+    for(const [k,id] of ids.map((d,j)=>[j,d])){
+      const c=await html2canvas(host.querySelector('#'+id),{scale:2,backgroundColor:'#fff'});
+      const r=Math.min(281/c.width,194/c.height),w=c.width*r,h=c.height*r;
+      if(k)doc.addPage();
+      doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',(297-w)/2,8,w,h);
+    }
+    await dl.save({filename:`${code?'代號班表':'排班表'}_${cur.key}.pdf`,data:doc.output('arraybuffer')});
+    sy('');
+  }catch(e){sy(e&&e.code=='declined'?'已取消下載':'PDF 匯出失敗：'+((e&&e.message)||e))}
+  finally{host.remove()}
+}
+function ctUI(){$('ctg').innerHTML=S.ct.map((c,i)=>`<input placeholder="姓名 電話" value="${E(c)}" oninput="S.ct[${i}]=this.value;save();renderCt()">`).join('')}
+/* ===== Firebase 設定（頁面內帳號密碼＋即時同步版；不使用 Firebase Authentication）===== */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyB2PhYvC7uspXdZNip5FtnMk78qLpRMbA4",
+  authDomain:"cloud-ed13a.firebaseapp.com",
+  databaseURL:"https://cloud-ed13a-default-rtdb.firebaseio.com",
+  projectId:"cloud-ed13a",
+  storageBucket:"cloud-ed13a.firebasestorage.app",
+  messagingSenderId:"669563819369",
+  appId:"1:669563819369:web:8396324088f08d686819f8",
+  measurementId:"G-N5LED5NGMV"
+};
+const ADMIN_USER='T51464';
+const ADMIN_DEF={s:'4191ccb11c75f54908ff4a7a00e59bf3',h:'c7bd010497c0e52301936402cda199f63d324e6d4539c664435d1321f0a7558b'};   /* 管理員密碼的加鹽雜湊（PBKDF2），程式碼裡沒有明文密碼 */
+const ITER=150000;
+let fdb=null,unsub=null,uUnsub=null,pendRemote=null,firstSnap=true,me=null,USR={users:[],adm:null},usersReady=false,usersErr=null,pendU=null,entered=false;
+try{firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.firestore()}catch(x){setSv('🔴 Firebase 初始化失敗：'+((x&&x.message)||x))}
+
+/* ---------- 加密與登入狀態 ---------- */
+const rndHex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pbk(pw,saltHex){
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const salt=Uint8Array.from(saltHex.match(/../g).map(h=>parseInt(h,16)));
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},key,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+const admRec=()=>USR.adm||ADMIN_DEF;
+const sessOk=(u,h)=>u==ADMIN_USER?h==admRec().h:!!USR.users.find(x=>x.u==u&&x.h==h);
+const saveSess=(u,h)=>{try{localStorage.setItem('sched_sess',JSON.stringify({u,h}))}catch(e){}};
+const loadSess=()=>{try{return JSON.parse(localStorage.getItem('sched_sess')||'null')}catch(e){return null}};
+function clearLocal(){try{localStorage.removeItem('sched');localStorage.removeItem('sched_sess')}catch(e){}}
+
+function showLogin(){
+  $('lg').style.display='flex';$('lw').style.display='none';$('lf').style.display='';
+  $('ub').style.display='none';$('tbu').style.display='none';$('lp').value='';
+  let note='';try{note=sessionStorage.getItem('sched_note')||'';sessionStorage.removeItem('sched_note')}catch(e){}
+  $('le').textContent=note||(usersErr?cloudErr(usersErr)+'（目前只有管理員能登入）':'');
+}
+function enter(){
+  if(entered)return;entered=true;
+  $('lg').style.display='none';$('le').textContent='';
+  $('ub').style.display='block';
+  $('ub').innerHTML=`👤 ${E(me.u)}${me.admin?'（管理員）':''} <button class="g" style="padding:2px 10px;margin-left:6px" onclick="logout()">登出</button>`;
+  $('tbu').style.display=me.admin?'':'none';
+  ctUI();render();loadCur();tab('c');applyView(localView());
+  start();
+  if(me.admin)renderUsers();
+}
+async function login(){
+  const e=$('le');e.textContent='';
+  if(!usersReady)return e.textContent='還在連線雲端，請稍候幾秒再按登入';
+  if(!(window.crypto&&crypto.subtle))return e.textContent='此瀏覽器不支援加密，請改用 https 網址開啟';
+  const u=$('lu').value.trim().toUpperCase(),p=$('lp').value;
+  if(!u||!p)return e.textContent='請輸入帳號與密碼';
+  if(!/^[A-Z0-9_]{3,20}$/.test(u))return e.textContent='帳號格式不正確';
+  const rec=u==ADMIN_USER?admRec():USR.users.find(x=>x.u==u);
+  let ok=false,h='';
+  if(rec){h=await pbk(p,rec.s);ok=h==rec.h}
+  if(!ok){
+    await new Promise(r=>setTimeout(r,700));
+    return e.textContent=(usersErr&&u!=ADMIN_USER)?cloudErr(usersErr):'帳號或密碼錯誤';
+  }
+  me={u,h,admin:u==ADMIN_USER};saveSess(u,h);enter();
+}
+function logout(){stopSync();clearLocal();location.reload()}
+function kick(msg){try{sessionStorage.setItem('sched_note',msg)}catch(e){}stopSync();clearLocal();location.reload()}
+function stopSync(){if(unsub){try{unsub()}catch(e){}unsub=null}cloud=null;firstSnap=true;pendRemote=null}
+
+/* ---------- 使用者名單：跟班表放在同一個雲端資料庫，但是另一份文件（schedule/users） ---------- */
+function watchUsers(){
+  if(!fdb){usersReady=true;usersErr={code:'no-firebase'};showLogin();return}
+  uUnsub=fdb.doc('schedule/users').onSnapshot(doc=>{
+    const d=doc.exists?doc.data():null;
+    try{USR=Object.assign({users:[],adm:null},d&&d.json?JSON.parse(d.json):{})}catch(e){USR={users:[],adm:null}}
+    USR.users=(USR.users||[]).filter(x=>x&&x.u&&x.s&&x.h);
+    usersReady=true;usersErr=null;
+    if(!entered){
+      const s=loadSess();
+      if(s&&sessOk(s.u,s.h)){me={u:s.u,h:s.h,admin:s.u==ADMIN_USER};enter()}else showLogin();
+    }else if(me&&!sessOk(me.u,me.h)){
+      kick('您的帳號已被管理員移除，或密碼已變更，請重新登入。');
+    }else if(me&&me.admin)renderUsers();
+  },err=>{usersReady=true;usersErr=err;if(!entered)showLogin()});
+  setTimeout(()=>{if(!usersReady){$('lw').textContent='⚠ 連線雲端逾時，請檢查網路後重新整理。'}},10000);
+}
+function renderUsers(){
+  const el=$('ul');if(!el)return;
+  el.innerHTML=USR.users.map(r=>pendU==r.u?`<span class="chip" style="background:var(--dg);color:#fff">刪除 ${E(r.u)}？<b style="color:#fff;font-weight:600" onclick="delUser('${E(r.u)}',1)">確定</b><b style="color:#fff" onclick="pendU=null;renderUsers()">取消</b></span>`:chip(E(r.u),`delUser('${E(r.u)}')`)).join('')||'<span class="mu">尚未新增使用者</span>';
+}
+async function saveUsers(next){
+  await fdb.doc('schedule/users').set({json:JSON.stringify(next),t:Date.now()});
+  USR=next;renderUsers();
+}
+const copyUsr=()=>JSON.parse(JSON.stringify(USR));
+async function addUser(){
+  if(!me||!me.admin)return;
+  const u=$('nu').value.trim().toUpperCase(),p=$('np').value;
+  if(!/^[A-Z0-9_]{3,20}$/.test(u))return say('帳號需為 3–20 個英文字母或數字','um');
+  if(u==ADMIN_USER)return say('這是管理員帳號，請用下方「變更管理員密碼」','um');
+  if(p.length<4)return say('密碼至少 4 碼','um');
+  const next=copyUsr(),s=rndHex(16),h=await pbk(p,s),i=next.users.findIndex(x=>x.u==u);
+  if(i>=0)next.users[i]={u,s,h};else next.users.push({u,s,h});
+  next.users.sort((a,b)=>a.u<b.u?-1:1);
+  try{await saveUsers(next);$('nu').value='';$('np').value='';say(i>=0?`已重設 ${u} 的密碼`:`已新增 ${u}，請把帳號與密碼告訴對方`,'um')}
+  catch(x){say('儲存失敗：'+((x&&x.code)||x)+'（請確認 firestore.rules 已發布新版）','um')}
+}
+async function delUser(u,ok){
+  if(!ok){pendU=u;renderUsers();return}pendU=null;
+  const next=copyUsr();next.users=next.users.filter(x=>x.u!=u);
+  try{await saveUsers(next);say(`已刪除 ${u}，對方會立刻被登出`,'um')}catch(x){say('刪除失敗：'+((x&&x.code)||x),'um')}
+}
+async function setAdm(){
+  if(!me||!me.admin)return;
+  const p=$('ap').value;if(p.length<6)return say('管理員密碼至少 6 碼','am');
+  const next=copyUsr(),s=rndHex(16),h=await pbk(p,s);next.adm={s,h};
+  try{await saveUsers(next);me.h=h;saveSess(me.u,h);$('ap').value='';say('管理員密碼已變更，下次請用新密碼登入','am')}
+  catch(x){say('變更失敗：'+((x&&x.code)||x),'am')}
+}
+
+/* ---------- 班表雲端同步（schedule/state） ---------- */
+/* 使用者正在輸入文字時，先暫存雲端更新，離開輸入框後再套用，避免打字被打斷 */
+function isTyping(){const a=document.activeElement;return !!a&&(a.tagName=='TEXTAREA'||(a.tagName=='INPUT'&&!['checkbox','file','button','month','date'].includes(a.type)))}
+
+/* 套用雲端資料：保留目前正在查看的月份（S.mo / #mo）與目前分頁 */
+function applyRemote(d,tag){
+  const mo=$('mo').value||S.mo;
+  S=Object.assign(blank(),JSON.parse(d.json));S._t=d.t;S.mo=mo;norm();
+  try{localStorage.setItem('sched',JSON.stringify(S))}catch(x){}
+  $('mo').value=mo;
+  ctUI();render();loadCur();
+  setSv(tag+' '+tm());
+}
+
+/* 即時監聽 schedule/state */
+function listen(ref){
+  if(unsub)return;
+  unsub=ref.onSnapshot(doc=>{
+    if(doc.metadata.hasPendingWrites)return;
+    const d=doc.exists?doc.data():null;
+    if(firstSnap){firstSnap=false;if(!d||!d.json||!((d.t||0)>(S._t||0)))setSv('🟢 雲端連線正常，即時同步中 '+tm())}
+    if(!d||!d.json||!((d.t||0)>(S._t||0)))return;
+    if(isTyping()){pendRemote=d;return}
+    applyRemote(d,'☁ 已即時更新');
+  },err=>{unsub=null;firstSnap=true;setSv(cloudErr(err))});
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{
+  if(pendRemote&&!isTyping()){const d=pendRemote;pendRemote=null;if((d.t||0)>(S._t||0))applyRemote(d,'☁ 已即時更新')}
+},400));
+
+async function start(){
+  if(!fdb)return setSv('🔴 Firebase 沒有載入成功，資料只存在此瀏覽器。請檢查網路後重新整理。');
+  const ref=fdb.doc('schedule/state');
+  try{
+    const sn=await ref.get(),d=sn.exists?sn.data():null;cloud=ref;
+    if(d&&d.json&&(d.t||0)>(S._t||0))applyRemote(d,'☁ 已從雲端載入最新資料');
+    if(!localView()&&me&&S.view&&S.view[me.u])applyView(S.view[me.u]);
+    else await push();
+    listen(ref);
+  }catch(x){cloud=null;setSv(cloudErr(x))}
+}
+watchUsers();
+</script></body></html>
