@@ -37,7 +37,7 @@ tr.h td{background:var(--hol)}
 .mcd.f{background:var(--ac);color:#fff}.mcd.o{background:var(--bd);color:var(--mu);text-decoration:line-through}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}.tabs button{border-radius:99px;background:var(--card);color:var(--tx);border:1px solid var(--bd);white-space:nowrap}
 .tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.tab{display:none}.tab.on{display:block}
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script></head><body>
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script></head><body>
 <div id="lg" style="position:fixed;inset:0;z-index:99;background:var(--bgg);display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="width:100%;max-width:340px;margin:0"><h2 style="font-size:18px;text-align:center">🔒 導管室夜間值班表</h2><div id="lw" class="mu" style="text-align:center;padding:12px 0">⏳ 載入中…</div><div id="lf" style="display:none"><div class="mu" style="text-align:center;margin-bottom:12px">請輸入帳號與密碼</div><input id="lu" placeholder="帳號" autocapitalize="characters" autocomplete="username" style="width:100%;margin-bottom:8px"><input id="lp" type="password" placeholder="密碼" autocomplete="current-password" style="width:100%;margin-bottom:8px" onkeydown="if(event.key==='Enter')login()"><button style="width:100%" onclick="login()">登入</button></div><div id="le" class="warn" style="margin-top:10px;text-align:center"></div></div></div>
 <div id="ub" class="mu" style="display:none;text-align:right;margin-bottom:6px"></div>
 <h1>📅 排班系統</h1>
@@ -46,7 +46,7 @@ tr.h td{background:var(--hol)}
 <div class="tabs"><button data-k="c" onclick="tab('c')">📅 班表</button><button data-k="p" onclick="tab('p')">👥 人員</button><button data-k="l" onclick="tab('l')">🗓 請假與指定</button><button data-k="h" onclick="tab('h')">🎌 假日</button><button data-k="k" onclick="tab('k')">🔤 代號班表</button><button data-k="u" id="tbu" style="display:none" onclick="tab('u')">🔑 使用者</button></div>
 <div class="row" style="margin:-6px 0 8px"><button onclick="saveNow()">💾 儲存</button><button class="g" onclick="pullCloud(1)">⟳ 載入雲端最新</button><button class="g" onclick="exportBk()">⬇ 匯出備份</button><button class="g" onclick="document.getElementById('bkf').click()">⬆ 匯入備份</button><button id="impok" style="display:none;background:var(--dg)" onclick="doImport()">確認匯入（覆蓋全部）</button><input type="file" id="bkf" accept=".json,application/json" style="display:none" onchange="importBk(this)"></div><div id="sv" class="mu" style="margin:-4px 0 8px">⏳ 連線雲端中…</div>
 <div class="tab" id="t_c"><div class="card"><h2>產生班表</h2>
-<div class="row"><button onclick="gen()">產生／重新隨機排班</button><button class="g" onclick="fillDoc()">自動填入醫師</button><button class="g" onclick="pdf()">📄 匯出 PDF</button><button id="lk" class="g" onclick="toggleLock()">🔓 鎖定班表</button></div>
+<div class="row"><button onclick="gen()">產生／重新隨機排班</button><button class="g" onclick="fillDoc()">自動填入醫師</button><button class="g" onclick="$('xf').click()">📥 匯入 Excel 醫師班</button><input type="file" id="xf" accept=".xlsx,.xls,.csv" style="display:none" onchange="importXls(this)"><button id="clr" class="g" onclick="clearAll()">🗑 清除所有班表</button><button class="g" onclick="pdf()">📄 匯出 PDF</button><button id="lk" class="g" onclick="toggleLock()">🔓 鎖定班表</button></div>
 <div id="msg" class="warn" style="margin-top:6px"></div>
 <div class="sc"><div id="cal" style="margin-top:8px"></div></div><div id="ctc"></div><div id="ed"></div>
 <h2 style="margin-top:14px">本月統計</h2><div class="sc"><table id="st"></table></div></div>
@@ -279,6 +279,71 @@ function fillDoc(){
     if(sc<bs){bs=sc;bestMap=mp}if(sc==0)break;
   }
   days.forEach(x=>delete S.doc[x.s]);Object.assign(S.doc,bestMap);save();show();
+}
+/* ===== 清除本月所有班表（按兩次確認） ===== */
+let clrT=null;
+function clrReset(){const b=$('clr');clearTimeout(clrT);clrT=null;b.textContent='🗑 清除所有班表';b.style.background='';b.style.color=''}
+function clearAll(){
+  const k=$('mo').value;if(!k)return say('請選擇月份');
+  if(isLk())return say('🔒 本月班表已鎖定，請先解鎖才能清除。');
+  const b=$('clr');
+  if(!clrT){b.textContent='⚠ 再按一次確定清除';b.style.background='var(--dg)';b.style.color='#fff';clrT=setTimeout(clrReset,4000);return}
+  clrReset();
+  delete S.sched[k];for(const d in S.doc)if(d.startsWith(k+'-'))delete S.doc[d];
+  save();loadCur();say(`已清除 ${k.slice(0,4)} 年 ${+k.slice(5)} 月的所有班表（醫師、放射師、護理師）；請假、指定、假日設定仍保留。`);
+}
+/* ===== 匯入 Excel 醫師值班表：找「日期」那一列，下一列（姓名）同欄就是當天醫師 ===== */
+function xlsDate(v,y0,m0){
+  if(v instanceof Date&&!isNaN(v))return ds(v.getFullYear(),v.getMonth(),v.getDate());
+  if(typeof v!='string')return null;
+  const r=v.split('\n')[0].trim().match(/^(?:(\d{2,4})\s*[年\/\-.])?\s*(\d{1,2})\s*[月\/\-.]\s*(\d{1,2})\s*日?$/);
+  if(!r)return null;
+  let y=r[1]?+r[1]:y0;const m=+r[2],d=+r[3];if(!y)return null;if(y<1911)y+=1911;
+  if(!r[1]&&m0){if(m0==12&&m==1)y++;else if(m0==1&&m==12)y--}
+  if(m<1||m>12||d<1||d>new Date(y,m,0).getDate())return null;
+  return ds(y,m-1,d);
+}
+function docName(v){
+  if(typeof v!='string')return '';
+  const n=v.split('\n')[0].replace(/\s+/g,'');
+  return n&&n.length<=20&&!/\d/.test(n)&&!['姓名','假日','Date','醫師'].includes(n)?n:'';
+}
+function importXls(el){
+  const f=el.files[0];el.value='';if(!f)return;
+  if(!window.XLSX)return say('Excel 元件載入失敗，請重新整理頁面。');
+  const rd=new FileReader();
+  rd.onload=()=>{try{
+    const wb=XLSX.read(new Uint8Array(rd.result),{type:'array',cellDates:true}),mp={};
+    wb.SheetNames.forEach(sn=>{
+      const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
+      let y0=0,m0=0;
+      for(const row of A.slice(0,6))for(const c of row){const t=!y0&&String(c).match(/(\d{2,4})\s*年\s*(\d{1,2})\s*月/);if(t){y0=+t[1];if(y0<1911)y0+=1911;m0=+t[2]}}
+      if(!y0){const v=($('mo').value||'').split('-').map(Number);y0=v[0];m0=v[1]}
+      const isN=row=>row.some(c=>String(c).trim()=='姓名'),lbl=A.some(isN);
+      for(let i=0;i+1<A.length;i++){
+        const nx=A[i+1];if(lbl&&!isN(nx))continue;
+        A[i].forEach((c,j)=>{const d=xlsDate(c,y0,m0),n=d&&docName(nx[j]);if(n)mp[d]=n});
+      }
+    });
+    const ks=Object.keys(mp);
+    if(!ks.length)return say('在 Excel 裡找不到「日期＋醫師姓名」。格式需為：一列日期（如 12月1日），下一列同一欄是醫師姓名。');
+    const cn={};ks.forEach(d=>{const k=d.slice(0,7);cn[k]=(cn[k]||0)+1});
+    const mk=Object.keys(cn).sort((a,b)=>cn[b]-cn[a])[0],use=ks.filter(d=>d.startsWith(mk)).sort();
+    if(S.lock[mk])return say(`🔒 ${mk.slice(0,4)} 年 ${+mk.slice(5)} 月班表已鎖定，請先解鎖再匯入。`);
+    const add=[],bad=[],off=[];
+    use.forEach(d=>{const n=mp[d],r=role(n);
+      if(!r){S.people.push({n,r:'醫師'});add.push(n)}else if(r!='醫師'&&!bad.includes(n))bad.push(n);
+      if(offOf(n,d))off.push(`${+d.slice(8)}日 ${n}`);
+      S.doc[d]=n});
+    $('mo').value=mk;S.mo=mk;
+    if(!S.sched[mk])S.sched[mk]=Object.fromEntries(getDays().map(x=>[x.s,[]]));
+    save();render();loadCur();tab('c');
+    say([`✅ 已從 Excel 填入 ${mk.slice(0,4)} 年 ${+mk.slice(5)} 月 ${use.length} 天的值班醫師`,
+      add.length?`新增醫師：${add.join('、')}`:'',
+      bad.length?`⚠ ${bad.join('、')} 在人員裡不是醫師，請到「人員」分頁確認`:'',
+      off.length?`⚠ 以下醫師當天設為不值班：${off.join('、')}`:''].filter(Boolean).join('；'));
+  }catch(e){say('讀取 Excel 失敗：'+((e&&e.message)||e))}};
+  rd.readAsArrayBuffer(f);
 }
 function isLk(){return !!S.lock[$('mo').value]}
 function updLk(){const b=$('lk'),l=isLk();b.textContent=l?'🔒 已鎖定（點此解鎖）':'🔓 鎖定班表';b.style.background=l?'var(--ac)':'';b.style.color=l?'#fff':''}
